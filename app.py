@@ -24,6 +24,10 @@ if 'sigma' not in st.session_state:
     st.session_state.sigma = 0.2
 if 'hist_data' not in st.session_state:
     st.session_state.hist_data = None
+if 'analysis_done' not in st.session_state:
+    st.session_state.analysis_done = False
+if 'last_ticker' not in st.session_state:
+    st.session_state.last_ticker = ""
 
 # --- 과거 데이터 분석 섹션 ---
 st.sidebar.header("🔍 과거 데이터 기반 파라미터 추출")
@@ -56,17 +60,22 @@ if st.sidebar.button("데이터 분석 및 파라미터 적용"):
             std_return = returns.std()
             st.session_state.sigma = float(std_return.iloc[0] * np.sqrt(252)) if isinstance(std_return, pd.Series) else float(std_return * np.sqrt(252))
             
+            st.session_state.analysis_done = True
+            st.session_state.last_ticker = ticker_input
             st.sidebar.success(f"데이터 분석 완료: {ticker_input}")
-            st.sidebar.markdown(f"""
-            **분석 결과 요약:**
-            - 현재 주가 ($S_0$): `{st.session_state.s0:.2f}`
-            - 추정 연 수익률 ($\mu$): `{st.session_state.mu:.2f}`
-            - 추정 연 변동성 ($\sigma$): `{st.session_state.sigma:.2f}`
-            """)
         else:
             st.sidebar.warning("데이터를 불러올 수 없습니다.")
     except Exception as e:
         st.sidebar.error(f"오류 발생: {e}")
+
+# 분석 결과가 있으면 버튼 외부에서 항상 표시
+if st.session_state.analysis_done:
+    st.sidebar.markdown(f"""
+    **[{st.session_state.last_ticker}] 분석 결과 요약:**
+    - 현재 주가 ($S_0$): `{st.session_state.s0:.2f}`
+    - 추정 연 수익률 ($\mu$): `{st.session_state.mu:.2f}`
+    - 추정 연 변동성 ($\sigma$): `{st.session_state.sigma:.2f}`
+    """)
 
 st.sidebar.markdown("---")
 
