@@ -42,13 +42,19 @@ if st.sidebar.button("데이터 분석 및 파라미터 적용"):
             # 시리즈 형태의 데이터를 플로팅을 위해 저장
             st.session_state.hist_data = adj_close
             
-            # 현재 주가
-            st.session_state.s0 = float(adj_close.iloc[-1])
+            # 현재 주가 (데이터가 여러 열일 경우를 대비해 iloc[0] 등으로 확실히 스칼라 값 추출)
+            last_price = adj_close.iloc[-1]
+            st.session_state.s0 = float(last_price.iloc[0]) if isinstance(last_price, pd.Series) else float(last_price)
             
             # 수익률 계산 및 파라미터 추출
             returns = adj_close.pct_change().dropna()
-            st.session_state.mu = float(returns.mean() * 252)
-            st.session_state.sigma = float(returns.std() * np.sqrt(252))
+            
+            # 평균 및 표준편차 계산 시 시리즈 형태로 반환될 수 있으므로 첫 번째 값을 추출
+            avg_return = returns.mean()
+            st.session_state.mu = float(avg_return.iloc[0] * 252) if isinstance(avg_return, pd.Series) else float(avg_return * 252)
+            
+            std_return = returns.std()
+            st.session_state.sigma = float(std_return.iloc[0] * np.sqrt(252)) if isinstance(std_return, pd.Series) else float(std_return * np.sqrt(252))
             
             st.sidebar.success(f"데이터 분석 완료: {ticker_input}")
             st.sidebar.markdown(f"""
